@@ -3,13 +3,16 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::io::IsTerminal;
+
+mod tui;
 
 const RED: &str = "\x1b[31m";
 const YELLOW: &str = "\x1b[33m";
 const RESET: &str = "\x1b[0m";
 
 #[derive(Clone, serde::Serialize)]
-struct Orphan {
+pub(crate) struct Orphan {
     kind: String,
     path: String,
     target: String,
@@ -132,6 +135,16 @@ fn history_path() -> PathBuf {
     Path::new(&home).join(".local/share/orphan-cleanup/history.log")
 }
 
+pub(crate) fn now_hms() -> String {
+    chrono::Local::now().format("%H:%M:%S").to_string()
+}
+
+pub(crate) fn scan_all() -> Vec<Orphan> {
+    let mut orphans = scan_path_dirs();
+    orphans.extend(scan_systemd_user_units());
+    orphans
+}
+
 fn append_history(orphans: &[Orphan]) {
     if let Some(dir) = history_path().parent() {
         let _ = fs::create_dir_all(dir);
@@ -190,6 +203,14 @@ fn main() {
             orphans.extend(scan_systemd_user_units());
             if args.iter().any(|a| a == "--json") {
                 println!("{}", serde_json::to_string_pretty(&orphans).unwrap());
+            } else if args.iter().any(|a| a == "--tui")
+                && std::io::stdin().is_terminal()
+                && std::io::stdout().is_terminal()
+            {
+                if let Err(e) = tui::run_tui(orphans) {
+                    eprintln!("TUI 启动失败: {e}");
+                    std::process::exit(1);
+                }
             } else {
                 print_list(&orphans);
             }

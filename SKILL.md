@@ -20,6 +20,7 @@ It deletes real symlinks. Inspect first, preview before every removal, and let t
 ## Rules
 
 1. **Read before changing.** `oc scan` and `oc scan --json` are safe to run any time. `oc history` is read-only.
+   `oc scan --tui` opens a full-screen interface and needs an interactive terminal, so an agent should not launch it; hand that command to the user instead.
 2. **Preview before every removal.** Run `oc remove --dry-run` and summarize what will be deleted. Only symlinks are removable; units are report-only.
 3. **Get explicit consent.** `oc remove --yes` deletes immediately. Ask in conversation after showing the preview ("这些软链看着碍眼" 不算同意). Consent covers only what was previewed.
 4. **Deletions are permanent.** No Trash, no undo. The history log records what was removed but does not restore anything.

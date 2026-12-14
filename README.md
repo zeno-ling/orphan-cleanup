@@ -40,6 +40,7 @@ install -m755 target/release/oc ~/.local/bin/oc
 
 ```bash
 oc scan                  # 扫描并列出孤儿（只读）
+oc scan --tui            # 全屏交互界面：浏览、确认后删除
 oc scan --json           # JSON 输出，给 agent 用
 oc remove --dry-run      # 预览将删除的软链
 oc remove --yes          # 确认后删除（删前仍打印清单）
@@ -76,3 +77,5 @@ npx skills add zeno-ling/orphan-cleanup -a claude-code codex cursor -g -y
 ## License
 
 MIT
+`oc scan --tui` 需要在真实终端中运行（不是管道或 CI），界面支持 `↑↓/jk` 移动、`g/G` 首尾、`r` 重扫、`d` 删除（弹出确认）、`q` 退出。
+
