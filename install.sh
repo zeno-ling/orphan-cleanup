@@ -32,7 +32,7 @@ trap 'rm -rf "$TMP"' EXIT
 echo "下载 $URL"
 curl -fsSL "$URL" -o "$TMP/oc"
 if curl -fsSL "$SUMS_URL" -o "$TMP/SHA256SUMS" 2>/dev/null; then
-  (cd "$TMP" && sha256sum -c SHA256SUMS) || { echo "校验失败" >&2; exit 1; }
+  (cd "$TMP" && sed 's| orphan-cleanup-linux-amd64| oc|' SHA256SUMS | sha256sum -c -) || { echo "校验失败" >&2; exit 1; }
 else
   echo "未找到 SHA256SUMS，跳过校验"
 fi
