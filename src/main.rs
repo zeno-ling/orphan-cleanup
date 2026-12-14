@@ -54,7 +54,7 @@ fn scan_path_dirs() -> Vec<Orphan> {
 fn scan_systemd_user_units() -> Vec<Orphan> {
     let mut orphans = Vec::new();
     let Ok(out) = Command::new("systemctl")
-        .args(["--user", "list-units", "--type=service", "--no-legend", "--no-pager"])
+        .args(["--user", "list-unit-files", "--type=service", "--no-legend", "--no-pager"])
         .output()
     else {
         return orphans;
@@ -76,11 +76,22 @@ fn scan_systemd_user_units() -> Vec<Orphan> {
         for l in String::from_utf8_lossy(&cat.stdout).lines() {
             let t = l.trim();
             if let Some(rest) = t.strip_prefix("ExecStart=") {
-                if let Some(bin) = rest.split_whitespace().next() {
-                    let resolved = if Path::new(bin).is_absolute() {
-                        PathBuf::from(bin)
+                if let Some(bin_raw) = rest.split_whitespace().next() {
+                    let unquoted = bin_raw.trim_matches('"');
+                    // 展开 systemd specifiers：%h = 用户 home，%% = 字面 %
+                    let home = env::var("HOME").unwrap_or_default();
+                    let bin_owned = unquoted
+                        .replace("%h", &home)
+                        .replace("%%", "%");
+                    // "-cmd" 表示忽略启动失败；":cmd" 表示 D-Bus 激活，均由 systemd/总线兜底，跳过
+                    let bin = bin_owned.strip_prefix('-').unwrap_or(&bin_owned).to_string();
+                    if bin.starts_with(':') {
+                        break;
+                    }
+                    let resolved = if Path::new(&bin).is_absolute() {
+                        PathBuf::from(&bin)
                     } else {
-                        match which(bin) {
+                        match which(&bin) {
                             Some(p) => p,
                             None => {
                                 orphans.push(Orphan {
