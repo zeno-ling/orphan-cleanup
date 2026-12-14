@@ -17,7 +17,7 @@ if [[ "$ARCH" != "x86_64" ]]; then
   exit 1
 fi
 
-TAG="${1:-latest}"
+TAG="${2:-latest}"
 if [[ "$TAG" == "latest" ]]; then
   URL="https://v6.gh-proxy.org/https://github.com/$REPO/releases/latest/download/orphan-cleanup-linux-amd64"
   SUMS_URL="https://v6.gh-proxy.org/https://github.com/$REPO/releases/latest/download/SHA256SUMS"
