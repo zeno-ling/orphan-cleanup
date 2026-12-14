@@ -18,7 +18,7 @@
 **安装（脚本，推荐）**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zeno-ling/orphan-cleanup/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zeno-ling/orphan-cleanup/master/install.sh | bash
 ```
 
 安装到 `~/.local/bin/oc`；确保它在 PATH 中：
@@ -51,7 +51,7 @@ oc history 50            # 最近 50 条
 
 告诉你的 agent：
 
-> 帮我安装 orphan-cleanup，读 https://raw.githubusercontent.com/zeno-ling/orphan-cleanup/main/SKILL.md
+> 帮我安装 orphan-cleanup，读 https://raw.githubusercontent.com/zeno-ling/orphan-cleanup/master/SKILL.md
 
 或手动安装 skill：
 
