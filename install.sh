@@ -8,7 +8,7 @@ if [[ "${EUID:-0}" -eq 0 ]]; then
 fi
 
 REPO="zeno-ling/orphan-cleanup"
-PREFIX="${2:-$HOME/.local/bin}"
+PREFIX="${1:-$HOME/.local/bin}"
 mkdir -p "$PREFIX"
 
 ARCH=$(uname -m)
